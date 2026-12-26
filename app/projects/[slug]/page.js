@@ -149,16 +149,54 @@ export default function ProjectDetails() {
               {project.description}
             </p>
 
-            {project.github_url && (
-              <a
-                href={project.github_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-500/20 transition"
-              >
-                View GitHub Repository ↗
-              </a>
-            )}
+            {/* ALL PROJECT BUTTONS IN ONE PLACE */}
+            <div className="flex flex-wrap gap-3">
+
+              {project.github_url && (
+                <a
+                  href={project.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-500/20 transition"
+                >
+                  GitHub Repository ↗
+                </a>
+              )}
+
+              {project.powerbi_url && (
+                <a
+                  href={project.powerbi_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-blue-500/50 bg-blue-500/10 hover:bg-blue-600 text-blue-300 hover:text-white font-semibold transition"
+                >
+                  Interactive Power BI ↗
+                </a>
+              )}
+
+              {project.dashboard_pdf && (
+                <a
+                  href={project.dashboard_pdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/20 bg-[#151515] hover:border-blue-500 hover:bg-blue-500/10 text-white transition"
+                >
+                  Dashboard PDF ↗
+                </a>
+              )}
+
+              {project.business_report && (
+                <a
+                  href={project.business_report}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/20 bg-[#151515] hover:border-blue-500 hover:bg-blue-500/10 text-white transition"
+                >
+                  Business Report ↗
+                </a>
+              )}
+
+            </div>
           </div>
 
           {/* DASHBOARD IMAGE CAROUSEL */}
@@ -309,51 +347,8 @@ export default function ProjectDetails() {
         </div>
       )}
 
-      {/* PROJECT DOCUMENTS - IMMEDIATELY AFTER HERO */}
-      <section className="max-w-7xl mx-auto px-6 pb-16 border-b border-white/10">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold">
-              Project <span className="text-blue-500">Documents</span>
-            </h2>
-            <p className="text-gray-400 mt-2">
-              Explore the dashboard and complete business analysis report.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-4">
-
-            {project.dashboard_pdf && (
-              <a
-                href={project.dashboard_pdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-6 py-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-500/20 transition"
-              >
-                <span>📊</span>
-                Dashboard PDF ↗
-              </a>
-            )}
-
-            {project.business_report && (
-              <a
-                href={project.business_report}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-6 py-4 rounded-lg border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-semibold transition"
-              >
-                <span>📄</span>
-                Business Report ↗
-              </a>
-            )}
-
-          </div>
-        </div>
-      </section>
-
       {/* PROJECT OVERVIEW */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
+      <section className="max-w-7xl mx-auto px-6 py-16 border-t border-white/10">
         <h2 className="text-3xl font-bold mb-6">
           Project <span className="text-blue-500">Overview</span>
         </h2>
@@ -424,24 +419,6 @@ export default function ProjectDetails() {
               </div>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* INTERACTIVE POWER BI DASHBOARD */}
-      {project.powerbi_url && (
-        <section className="max-w-7xl mx-auto px-6 py-16 border-t border-white/10">
-          <h2 className="text-3xl font-bold mb-6">
-            Interactive <span className="text-blue-500">Power BI Dashboard</span>
-          </h2>
-
-          <a
-            href={project.powerbi_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex px-7 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition"
-          >
-            Open Interactive Dashboard ↗
-          </a>
         </section>
       )}
 
