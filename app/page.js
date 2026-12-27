@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Home() {
   const [projects, setProjects] = useState([]);
@@ -409,25 +410,8 @@ export default function Home() {
 
       </section>
 
-      {/* CONTACT FOOTER */}
-      <footer
-        id="contact"
-        className="border-t border-white/10 bg-[#171717] px-8 py-12 text-center"
-      >
-
-        <h2 className="text-3xl font-bold">
-          Let's Connect
-        </h2>
-
-        <p className="mt-4 text-gray-400">
-          Data Analytics · Python · SQL · Power BI
-        </p>
-
-        <p className="mt-8 text-sm text-gray-500">
-          © {new Date().getFullYear()} Muhammad Jamil. All rights reserved.
-        </p>
-
-      </footer>
+      {/* SHARED CONTACT FOOTER */}
+      <SiteFooter />
 
     </main>
   );
