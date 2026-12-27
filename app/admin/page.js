@@ -6,50 +6,84 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
+const ADMIN_EMAIL = "jamilnimbook2@gmail.com";
+
 export default function AdminDashboard() {
   const router = useRouter();
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
-    async function loadDashboard() {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
+    loadDashboard();
+  }, []);
 
-      const user = sessionData?.session?.user;
+  async function loadDashboard() {
+    setLoading(true);
+    setError("");
 
-      if (
-        sessionError ||
-        !user ||
-        user.email?.toLowerCase() !== "jamilnimbook2@gmail.com"
-      ) {
-        await supabase.auth.signOut();
-        router.replace("/admin/login");
-        return;
-      }
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
 
-      const { data, error: projectError } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
+    const user = sessionData?.session?.user;
 
-      if (projectError) {
-        setError(projectError.message);
-      } else {
-        setProjects(data || []);
-      }
-
-      setLoading(false);
+    if (
+      sessionError ||
+      !user ||
+      user.email?.toLowerCase() !== ADMIN_EMAIL
+    ) {
+      await supabase.auth.signOut();
+      router.replace("/admin/login");
+      return;
     }
 
-    loadDashboard();
-  }, [router]);
+    const { data, error: projectError } = await supabase
+      .from("projects")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (projectError) {
+      setError(projectError.message);
+    } else {
+      setProjects(data || []);
+    }
+
+    setLoading(false);
+  }
 
   async function handleLogout() {
     await supabase.auth.signOut();
     router.replace("/admin/login");
+  }
+
+  async function handleDelete(project) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${project.title}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(project.id);
+    setError("");
+
+    const { error: deleteError } = await supabase
+      .from("projects")
+      .delete()
+      .eq("id", project.id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+      setDeletingId(null);
+      return;
+    }
+
+    setProjects((previous) =>
+      previous.filter((item) => item.id !== project.id)
+    );
+
+    setDeletingId(null);
   }
 
   const totalProjects = projects.length;
@@ -61,7 +95,9 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-black text-white">
-        <p className="text-[#008CFF]">Loading admin dashboard...</p>
+        <p className="text-[#008CFF]">
+          Loading admin dashboard...
+        </p>
       </main>
     );
   }
@@ -78,6 +114,7 @@ export default function AdminDashboard() {
               Admin Dashboard
             </span>
           </h1>
+
           <p className="mt-2 text-sm text-gray-400">
             Welcome, Muhammad Jamil
           </p>
@@ -109,9 +146,11 @@ export default function AdminDashboard() {
             <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#008CFF]">
               Portfolio Management
             </p>
+
             <h2 className="text-4xl font-bold">
               Dashboard Overview
             </h2>
+
             <p className="mt-3 text-gray-400">
               Manage your data analytics portfolio projects.
             </p>
@@ -128,35 +167,25 @@ export default function AdminDashboard() {
         {/* STATISTICS */}
         <div className="mb-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
-          <div className="rounded-xl border border-white/10 bg-[#171717] p-6">
-            <p className="text-sm text-gray-400">Total Projects</p>
-            <h3 className="mt-3 text-4xl font-bold text-white">
-              {totalProjects}
-            </h3>
-            <p className="mt-2 text-xs text-gray-500">
-              All portfolio projects
-            </p>
-          </div>
+          <StatCard
+            title="Total Projects"
+            value={totalProjects}
+            description="All portfolio projects"
+          />
 
-          <div className="rounded-xl border border-[#008CFF]/30 bg-[#171717] p-6">
-            <p className="text-sm text-gray-400">Published Projects</p>
-            <h3 className="mt-3 text-4xl font-bold text-[#008CFF]">
-              {publishedProjects}
-            </h3>
-            <p className="mt-2 text-xs text-gray-500">
-              Visible on your website
-            </p>
-          </div>
+          <StatCard
+            title="Published Projects"
+            value={publishedProjects}
+            description="Visible on your website"
+            color="text-[#008CFF]"
+          />
 
-          <div className="rounded-xl border border-yellow-500/20 bg-[#171717] p-6">
-            <p className="text-sm text-gray-400">Draft Projects</p>
-            <h3 className="mt-3 text-4xl font-bold text-yellow-400">
-              {draftProjects}
-            </h3>
-            <p className="mt-2 text-xs text-gray-500">
-              Not published yet
-            </p>
-          </div>
+          <StatCard
+            title="Draft Projects"
+            value={draftProjects}
+            description="Not published yet"
+            color="text-yellow-400"
+          />
 
         </div>
 
@@ -165,9 +194,12 @@ export default function AdminDashboard() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 p-6">
             <div>
-              <h3 className="text-xl font-bold">Your Projects</h3>
+              <h3 className="text-xl font-bold">
+                Your Projects
+              </h3>
+
               <p className="mt-1 text-sm text-gray-400">
-                Projects stored in your Supabase database.
+                Edit, publish or delete your projects.
               </p>
             </div>
 
@@ -184,7 +216,10 @@ export default function AdminDashboard() {
 
           {projects.length === 0 && !error ? (
             <div className="p-12 text-center">
-              <p className="text-gray-400">No projects found.</p>
+              <p className="text-gray-400">
+                No projects found.
+              </p>
+
               <Link
                 href="/admin/projects/new"
                 className="mt-4 inline-block text-[#008CFF] hover:text-white"
@@ -194,24 +229,32 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] text-left">
+
+              <table className="w-full min-w-[950px] text-left">
+
                 <thead className="bg-black/40 text-xs uppercase tracking-wider text-gray-500">
                   <tr>
                     <th className="px-6 py-4">Project</th>
                     <th className="px-6 py-4">Category</th>
                     <th className="px-6 py-4">Status</th>
                     <th className="px-6 py-4">Featured</th>
+                    <th className="px-6 py-4">Actions</th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-white/10">
+
                   {projects.map((project) => (
                     <tr
                       key={project.id}
                       className="transition hover:bg-white/[0.03]"
                     >
+
                       <td className="px-6 py-5">
-                        <p className="font-semibold">{project.title}</p>
+                        <p className="font-semibold">
+                          {project.title}
+                        </p>
+
                         <p className="mt-1 text-xs text-gray-500">
                           /projects/{project.slug}
                         </p>
@@ -235,15 +278,47 @@ export default function AdminDashboard() {
 
                       <td className="px-6 py-5 text-sm">
                         {project.featured ? (
-                          <span className="text-[#008CFF]">Yes</span>
+                          <span className="text-[#008CFF]">
+                            Yes
+                          </span>
                         ) : (
-                          <span className="text-gray-500">No</span>
+                          <span className="text-gray-500">
+                            No
+                          </span>
                         )}
                       </td>
+
+                      {/* ACTIONS */}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+
+                          <Link
+                            href={`/admin/projects/edit/${project.id}`}
+                            className="rounded-lg border border-[#008CFF]/40 px-4 py-2 text-sm font-medium text-[#008CFF] transition hover:bg-[#008CFF] hover:text-white"
+                          >
+                            Edit
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(project)}
+                            disabled={deletingId === project.id}
+                            className="rounded-lg border border-red-500/40 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500 hover:text-white disabled:opacity-50"
+                          >
+                            {deletingId === project.id
+                              ? "Deleting..."
+                              : "Delete"}
+                          </button>
+
+                        </div>
+                      </td>
+
                     </tr>
                   ))}
+
                 </tbody>
               </table>
+
             </div>
           )}
 
@@ -254,3 +329,18 @@ export default function AdminDashboard() {
   );
 }
 
+function StatCard({ title, value, description, color = "text-white" }) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#171717] p-6">
+      <p className="text-sm text-gray-400">{title}</p>
+
+      <h3 className={`mt-3 text-4xl font-bold ${color}`}>
+        {value}
+      </h3>
+
+      <p className="mt-2 text-xs text-gray-500">
+        {description}
+      </p>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -74,12 +75,14 @@ export default function Home() {
     <main className="min-h-screen bg-black text-white">
 
       {/* NAVIGATION */}
-      <nav className="relative z-30 flex items-center justify-between border-b border-white/10 bg-black px-8 py-6 md:px-20">
-        <h1 className="text-2xl font-bold tracking-wide">
-          JAMIL<span className="text-[#008CFF]">.</span>
-        </h1>
+      <nav className="relative z-30 flex flex-wrap items-center justify-between gap-5 border-b border-white/10 bg-black px-6 py-6 md:px-20">
 
-        <div className="flex gap-5 text-sm text-gray-300 md:gap-8">
+        <Link href="/" className="text-2xl font-bold tracking-wide">
+          JAMIL<span className="text-[#008CFF]">.</span>
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300 md:gap-8">
+
           {[
             ["Home", "#home"],
             ["Projects", "#projects"],
@@ -94,6 +97,15 @@ export default function Home() {
               {label}
             </a>
           ))}
+
+          {/* ADMIN LOGIN BUTTON */}
+          <Link
+            href="/admin/login"
+            className="rounded-lg border border-[#008CFF]/60 px-4 py-2 font-semibold text-[#008CFF] transition duration-300 hover:bg-[#008CFF] hover:text-white hover:shadow-[0_0_20px_rgba(0,140,255,0.35)]"
+          >
+            Admin Login
+          </Link>
+
         </div>
       </nav>
 
